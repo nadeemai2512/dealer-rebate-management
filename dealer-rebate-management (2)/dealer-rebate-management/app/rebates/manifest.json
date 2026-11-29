@@ -1,0 +1,111 @@
+{
+  "_version": "1.12.0",
+  "sap.app": {
+    "id": "dealerrebate",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "applicationVersion": { "version": "1.0.0" },
+    "dataSources": {
+      "mainService": {
+        "uri": "/odata/v4/rebate/",
+        "type": "OData",
+        "settings": { "odataVersion": "4.0" }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "deviceTypes": { "desktop": true, "tablet": true, "phone": true }
+  },
+  "sap.ui5": {
+    "rootView": { "viewName": "dealerrebate.view.App", "type": "XML", "async": true, "id": "rootApp" },
+    "dependencies": {
+      "minUI5Version": "1.96",
+      "libs": {
+        "sap.m": {},
+        "sap.f": {},
+        "sap.tnt": {},
+        "sap.ui.layout": {},
+        "sap.ui.table": {},
+        "sap.ui.core": {},
+        "sap.viz": {}
+      }
+    },
+    "contentDensities": { "compact": true, "cozy": true },
+    "models": {
+      "i18n": { "type": "sap.ui.model.resource.ResourceModel", "settings": { "bundleName": "dealerrebate.i18n.i18n" } },
+      "ui":     { "type": "sap.ui.model.json.JSONModel" },
+      "kpi":    { "type": "sap.ui.model.json.JSONModel" },
+      "menu":   { "type": "sap.ui.model.json.JSONModel" },
+      "dealerCtx": { "type": "sap.ui.model.json.JSONModel" },
+      "": {
+        "dataSource": "mainService",
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": true,
+          "groupProperties": { "default": { "submit": "Auto" } }
+        }
+      }
+    },
+    "resources": { "css": [ { "uri": "css/style.css" } ] },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "viewType": "XML",
+        "viewPath": "dealerrebate.view",
+        "controlAggregation": "pages",
+        "controlId": "appContent",
+        "clearControlAggregation": false,
+        "async": true,
+        "transition": "slide"
+      },
+      "routes": [
+        { "name": "schemeManagerDashboard", "pattern": "",                       "target": "schemeManagerDashboard" },
+        { "name": "schemes",                 "pattern": "schemes",                 "target": "schemes" },
+        { "name": "schemeCreate",            "pattern": "schemes/create",          "target": "schemeCreate" },
+        { "name": "schemeEdit",              "pattern": "schemes/{schemeId}/edit", "target": "schemeEdit" },
+        { "name": "schemeDetail",            "pattern": "schemes/{schemeId}",      "target": "schemeDetail" },
+        { "name": "dealers",                 "pattern": "dealers",                 "target": "dealers" },
+        { "name": "dealerDetail",            "pattern": "dealers/{dealerId}",      "target": "dealerDetail" },
+        { "name": "dealerPortal",            "pattern": "dealer-portal",           "target": "dealerPortal" },
+        { "name": "dealerDashboard",         "pattern": "dealer-dashboard/{dealerId}", "target": "dealerDashboard" },
+        { "name": "sales",                   "pattern": "sales",                   "target": "sales" },
+        { "name": "rebateCalculations",      "pattern": "rebates",                 "target": "rebateCalculations" },
+        { "name": "rebateStatement",         "pattern": "rebates/{calcId}",        "target": "rebateStatement" },
+        { "name": "claims",                  "pattern": "claims",                  "target": "claims" },
+        { "name": "claimDetail",             "pattern": "claims/{claimId}",        "target": "claimDetail" },
+        { "name": "approvals",               "pattern": "approvals",               "target": "approvals" },
+        { "name": "settlements",             "pattern": "settlements",             "target": "settlements" },
+        { "name": "regionalDashboard",       "pattern": "regional-dashboard",      "target": "regionalDashboard" },
+        { "name": "financeDashboard",        "pattern": "finance-dashboard",       "target": "financeDashboard" },
+        { "name": "notifications",           "pattern": "notifications",           "target": "notifications" }
+      ],
+      "targets": {
+        "schemeManagerDashboard": { "viewName": "SchemeManagerDashboard" },
+        "schemes":                 { "viewName": "SchemesList" },
+        "schemeCreate":            { "viewName": "SchemeForm" },
+        "schemeEdit":              { "viewName": "SchemeForm" },
+        "schemeDetail":            { "viewName": "SchemeDetail" },
+        "dealers":                 { "viewName": "DealersList" },
+        "dealerDetail":            { "viewName": "DealerDetail" },
+        "dealerPortal":            { "viewName": "DealerPortal" },
+        "dealerDashboard":         { "viewName": "DealerDashboard" },
+        "sales":                   { "viewName": "SalesList" },
+        "rebateCalculations":      { "viewName": "RebateCalculations" },
+        "rebateStatement":         { "viewName": "RebateStatement" },
+        "claims":                  { "viewName": "ClaimsList" },
+        "claimDetail":             { "viewName": "ClaimDetail" },
+        "approvals":               { "viewName": "ApprovalsList" },
+        "settlements":             { "viewName": "SettlementsList" },
+        "regionalDashboard":       { "viewName": "RegionalManagerDashboard" },
+        "financeDashboard":        { "viewName": "FinanceDashboard" },
+        "notifications":           { "viewName": "Notifications" }
+      }
+    }
+  },
+  "sap.cloud": { "public": true, "service": "dealerrebate" }
+}

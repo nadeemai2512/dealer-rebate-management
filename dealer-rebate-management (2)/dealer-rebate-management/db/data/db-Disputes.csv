@@ -1,0 +1,2 @@
+ID,claim_ID,disputeType,description,disputedAmount,invoiceNo,comments,status,raisedBy,raisedOn,supportingDoc
+00000000-0000-0000-0000-000000001201,00000000-0000-0000-0000-000000000901,INCORRECT_SALES,Dealer believes one invoice was missed in lifting calc.,120000,INV-K002,Please recheck invoice INV-K002 eligibility.,RESOLVED,dealer.d5@demo,2026-04-04T09:00:00Z,inv-k002-proof.pdf

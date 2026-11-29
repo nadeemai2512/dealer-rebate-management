@@ -1,0 +1,125 @@
+<mvc:View
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:l="sap.ui.layout"
+    xmlns:core="sap.ui.core"
+    controllerName="dealerrebate.controller.SchemeDetail">
+
+    <Page id="page" showHeader="false" class="drPage">
+        <VBox class="sapUiSmallMargin">
+
+            <HBox alignItems="Start" justifyContent="SpaceBetween" class="drPageHeader" wrap="Wrap">
+                <VBox>
+                    <HBox class="drGap" alignItems="Center"><Text text="←" class="drPageTitle"/><Link text="Schemes" press="onNavBack" class="drPageTitle"/></HBox>
+                    <Title text="{name}" class="drPageTitle"/>
+                    <Text text="{schemeNo} · {type} · {region}" class="drPageSub"/>
+                </VBox>
+                <HBox class="drGap">
+                    <Button text="Edit" icon="sap-icon://edit" press="onEdit"/>
+                    <Button text="Delete" icon="sap-icon://delete" type="Reject" press="onDelete"/>
+                </HBox>
+            </HBox>
+
+            <!-- Lifecycle actions -->
+            <HBox class="drSection sapUiSmallMarginBottom" alignItems="Center" justifyContent="Start" wrap="Wrap">
+                <Text text="Status: " class="drFormLabel"/>
+                <ObjectStatus text="{path:'status', formatter:'.formatter.titleCase'}" state="{path:'status', formatter:'.formatter.schemeStatusState'}" class="drStatusChip"/>
+                <ToolbarSpacer/>
+                <Button text="Submit" icon="sap-icon://outbox" visible="{path:'status', formatter:'.canSubmit'}" press="onSubmit"/>
+                <Button text="Approve" icon="sap-icon://accept" type="Accept" visible="{path:'status', formatter:'.canApprove'}" press="onApprove"/>
+                <Button text="Reject" icon="sap-icon://decline" type="Reject" visible="{path:'status', formatter:'.canApprove'}" press="onReject"/>
+                <Button text="Publish" icon="sap-icon://activate" type="Emphasized" visible="{path:'status', formatter:'.canPublish'}" press="onPublish"/>
+                <Button text="Close" icon="sap-icon://locked" visible="{path:'status', formatter:'.canClose'}" press="onClose"/>
+                <Button text="Calculate Rebates" icon="sap-icon://calculate" type="Emphasized" visible="{path:'status', formatter:'.canCalculate'}" press="onCalculate"/>
+            </HBox>
+
+            <!-- Scheme details grid -->
+            <VBox class="drSection sapUiSmallMarginBottom">
+                <Text text="Scheme Details" class="drSectionTitle"/>
+                <l:Grid defaultSpan="XL3 L3 M6 S12">
+                    <VBox><Text text="Description" class="drFormLabel drSubtle"/><Text text="{description}"/></VBox>
+                    <VBox><Text text="Objective" class="drFormLabel drSubtle"/><Text text="{objective}"/></VBox>
+                    <VBox><Text text="Validity" class="drFormLabel drSubtle"/><Text text="{path:'startDate', formatter:'.formatter.date'} → {path:'endDate', formatter:'.formatter.date'}"/></VBox>
+                    <VBox><Text text="Claim Deadline" class="drFormLabel drSubtle"/><Text text="{path:'claimDeadline', formatter:'.formatter.date'}"/></VBox>
+                    <VBox><Text text="Eligibility" class="drFormLabel drSubtle"/><Text text="{applicableDealerTier} · {applicableDealerType} · {region}"/></VBox>
+                    <VBox><Text text="Product" class="drFormLabel drSubtle"/><Text text="{productCategory}"/></VBox>
+                    <VBox><Text text="Growth Target" class="drFormLabel drSubtle"/><Text text="{path:'growthTargetPct', formatter:'.formatter.percent'}"/></VBox>
+                    <VBox><Text text="Early-Bird" class="drFormLabel drSubtle"/><Text text="≥{path:'earlyBirdThresholdPct', formatter:'.formatter.percent'} → {path:'earlyBirdBonusAmt', formatter:'.formatter.currency'}"/></VBox>
+                    <VBox><Text text="Currency" class="drFormLabel drSubtle"/><Text text="{currency}"/></VBox>
+                    <VBox><Text text="Overdue Penalty" class="drFormLabel drSubtle"/><Text text="{path:'overduePenaltyPct', formatter:'.formatter.percent'}"/></VBox>
+                    <VBox><Text text="Enrolled Dealers" class="drFormLabel drSubtle"/><Text text="{path:'totalEnrolledDealers', formatter:'.formatter.number'}"/></VBox>
+                    <VBox><Text text="Projected Rebate" class="drFormLabel drSubtle"/><Text text="{path:'totalProjectedRebate', formatter:'.formatter.currency'}" class="drMono"/></VBox>
+                </l:Grid>
+            </VBox>
+
+            <!-- Slabs -->
+            <VBox class="drSection sapUiSmallMarginBottom">
+                <Text text="Rebate Slabs" class="drSectionTitle"/>
+                <Table class="drTable" items="{slabs}" mode="None">
+                    <columns>
+                        <Column width="60px"><Text text="Slab"/></Column>
+                        <Column><Text text="Description"/></Column>
+                        <Column hAlign="End"><Text text="Min Target"/></Column>
+                        <Column hAlign="End"><Text text="Max Target"/></Column>
+                        <Column hAlign="End"><Text text="Rebate %"/></Column>
+                        <Column hAlign="End"><Text text="Fixed Bonus"/></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem>
+                            <cells><Text text="{slabNo}"/><Text text="{description}"/><Text text="{path:'minTarget', formatter:'.formatter.currency'}"/><Text text="{= ${maxTarget} > 0 ? ${path:'maxTarget', formatter:'.formatter.currency'} : 'Above'}"/><Text text="{path:'rebatePct', formatter:'.formatter.percent'}"/><Text text="{path:'fixedBonus', formatter:'.formatter.currency'}"/></cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+
+            <!-- Enrollments -->
+            <VBox class="drSection sapUiSmallMarginBottom">
+                <HBox alignItems="Center" justifyContent="SpaceBetween" class="drSectionTitle">
+                    <Text text="Dealer Enrollments"/>
+                    <Button text="Enroll Dealer" icon="sap-icon://add-contact" type="Emphasized" press="onEnrollDealer" visible="{= ${status} === 'ACTIVE'}"/>
+                </HBox>
+                <Table id="enrollmentsTable" class="drTable" items="{path:'/Enrollments', parameters:{count:true}}" mode="None" growing="true" growingThreshold="10">
+                    <columns>
+                        <Column><Text text="Dealer"/></Column>
+                        <Column hAlign="End"><Text text="Baseline"/></Column>
+                        <Column hAlign="End"><Text text="Target"/></Column>
+                        <Column hAlign="End"><Text text="Eligible Lifting"/></Column>
+                        <Column hAlign="End"><Text text="Achievement"/></Column>
+                        <Column hAlign="End"><Text text="Slab"/></Column>
+                        <Column hAlign="End"><Text text="Projected"/></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem type="Navigation" press="onEnrollmentPress">
+                            <cells><Text text="{dealer_ID}"/><Text text="{path:'baselineSales', formatter:'.formatter.currency'}"/><Text text="{path:'target', formatter:'.formatter.currency'}"/><Text text="{path:'eligibleLifting', formatter:'.formatter.currency'}"/><Text text="{path:'achievementPct', formatter:'.formatter.percent'}"/><Text text="Slab {currentSlabNo} ({path:'currentRebatePct', formatter:'.formatter.percent'})"/><Text text="{path:'projectedRebate', formatter:'.formatter.currency'}"/></cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+
+            <!-- Sales transactions for this scheme -->
+            <VBox class="drSection">
+                <HBox alignItems="Center" justifyContent="SpaceBetween" class="drSectionTitle">
+                    <Text text="Sales Transactions"/>
+                    <Link text="Open Sales module" press="onNavSales"/>
+                </HBox>
+                <Table id="salesTable" class="drTable" items="{path:'/SalesTransactions', parameters:{count:true}}" mode="None" growing="true" growingThreshold="10">
+                    <columns>
+                        <Column><Text text="Invoice"/></Column>
+                        <Column><Text text="Type"/></Column>
+                        <Column><Text text="Date"/></Column>
+                        <Column hAlign="End"><Text text="Gross"/></Column>
+                        <Column hAlign="End"><Text text="Tax"/></Column>
+                        <Column hAlign="End"><Text text="Returns"/></Column>
+                        <Column hAlign="End"><Text text="Net Eligible"/></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem>
+                            <cells><Text text="{invoiceNo}"/><ObjectStatus text="{transactionType}" state="{= ${transactionType} === 'RETURN' ? 'Error' : 'None'}"/><Text text="{path:'billingDate', formatter:'.formatter.date'}"/><Text text="{path:'grossAmount', formatter:'.formatter.currency'}"/><Text text="{path:'taxAmount', formatter:'.formatter.currency'}"/><Text text="{path:'returnAmount', formatter:'.formatter.currency'}"/><Text text="{path:'netEligibleAmount', formatter:'.formatter.currency'}" class="drMono"/></cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+
+        </VBox>
+    </Page>
+</mvc:View>

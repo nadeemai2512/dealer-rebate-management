@@ -1,0 +1,64 @@
+<mvc:View
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    controllerName="dealerrebate.controller.DealersList">
+
+    <Page showHeader="false" class="drPage">
+        <VBox class="sapUiSmallMargin">
+            <HBox alignItems="Start" justifyContent="SpaceBetween" class="drPageHeader" wrap="Wrap">
+                <VBox><Title text="Dealer Master" class="drPageTitle"/><Text text="Dealer records, eligibility and credit status" class="drPageSub"/></VBox>
+                <Button text="New Dealer" type="Emphasized" icon="sap-icon://add" press="onCreate"/>
+            </HBox>
+
+            <VBox class="drSection">
+                <Toolbar>
+                    <SearchField liveChange="onSearch" width="280px" placeholder="Search dealers…" value="{ui>/dealerSearch}"/>
+                    <Label text="Tier:" class="drFormLabel"/>
+                    <Select selectedKey="{ui>/dealerTierFilter}" change="onFilterChange" autoAdjustWidth="true">
+                        <items><core:Item key="" text="All"/><core:Item key="PLATINUM" text="Platinum"/><core:Item key="GOLD" text="Gold"/><core:Item key="SILVER" text="Silver"/><core:Item key="BRONZE" text="Bronze"/></items>
+                    </Select>
+                    <Label text="Region:" class="drFormLabel"/>
+                    <Select selectedKey="{ui>/dealerRegionFilter}" change="onFilterChange" autoAdjustWidth="true">
+                        <items><core:Item key="" text="All"/><core:Item key="NORTH" text="North"/><core:Item key="SOUTH" text="South"/><core:Item key="EAST" text="East"/><core:Item key="WEST" text="West"/><core:Item key="CENTRAL" text="Central"/></items>
+                    </Select>
+                    <ToolbarSpacer/>
+                    <Text text="{$/Dealers/@$count} dealers" class="drMuted"/>
+                    <Button icon="sap-icon://refresh" press="onRefresh" type="Transparent"/>
+                </Toolbar>
+                <Table id="dealersTable" class="drTable"
+                    items="{path:'/Dealers', parameters:{orderby:'name', count:true, select:'ID,dealerCode,name,tier,region,dealerType,customerNo,creditStatus,isActive,historicalSales,overdueInvoices,contactEmail'}}"
+                    growing="true" growingThreshold="15" mode="None">
+                    <columns>
+                        <Column><Text text="Dealer"/></Column>
+                        <Column><Text text="Tier"/></Column>
+                        <Column><Text text="Region"/></Column>
+                        <Column><Text text="Customer No"/></Column>
+                        <Column><Text text="Credit"/></Column>
+                        <Column hAlign="End"><Text text="Historical Sales"/></Column>
+                        <Column hAlign="End"><Text text="Overdue"/></Column>
+                        <Column hAlign="End"><Text text="Actions"/></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem type="Navigation" press="onRowPress">
+                            <cells>
+                                <VBox><Text text="{name}"/><Text text="{dealerCode}" class="drMuted"/></VBox>
+                                <Text text="{tier}"/>
+                                <Text text="{region}"/>
+                                <Text text="{customerNo}"/>
+                                <ObjectStatus text="{path:'creditStatus', formatter:'.formatter.titleCase'}" state="{= ${creditStatus} === 'GOOD' ? 'Success' : (${creditStatus} === 'WATCH' ? 'Warning' : 'Error')}"/>
+                                <Text text="{path:'historicalSales', formatter:'.formatter.currency'}" class="drMono"/>
+                                <Text text="{path:'overdueInvoices', formatter:'.formatter.currency'}"/>
+                                <HBox>
+                                    <Button icon="sap-icon://edit" type="Transparent" press="onEdit"/>
+                                    <Button icon="sap-icon://delete" type="Reject" press="onDelete"/>
+                                    <Button icon="sap-icon://navigation-right-arrow" press="onRowPress" type="Transparent"/>
+                                </HBox>
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+        </VBox>
+    </Page>
+</mvc:View>

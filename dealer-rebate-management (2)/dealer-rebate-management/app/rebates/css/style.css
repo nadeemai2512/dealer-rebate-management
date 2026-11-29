@@ -1,0 +1,120 @@
+/****************************************************************************
+ * Dealer Rebate Management - Enterprise styling (SAP Horizon aligned)
+ ****************************************************************************/
+:root {
+    --dr-brand: #1b6ec2;
+    --dr-brand-dark: #0b5cab;
+    --dr-ink: #1b3a57;
+    --dr-ink-soft: #4a5b6b;
+    --dr-bg: #f5f7fa;
+    --dr-card: #ffffff;
+    --dr-border: #e1e8ef;
+    --dr-shadow: 0 2px 8px rgba(27, 58, 87, 0.08);
+    --dr-shadow-hover: 0 6px 20px rgba(27, 58, 87, 0.14);
+    --dr-radius: 12px;
+    --dr-good: #2b7d2b;
+    --dr-warn: #d07a00;
+    --dr-bad: #c0392b;
+}
+
+.sapUiBody, .sapUiGlobalBackgroundColor { background: var(--dr-bg) !important; }
+
+/* ---- KPI tile cards ---- */
+.drKpiTile {
+    background: var(--dr-card);
+    border-radius: var(--dr-radius);
+    box-shadow: var(--dr-shadow);
+    padding: 18px 20px;
+    display: flex; flex-direction: column; gap: 6px;
+    border: 1px solid var(--dr-border);
+    transition: box-shadow .2s, transform .2s;
+    min-height: 120px;
+}
+.drKpiTile:hover { box-shadow: var(--dr-shadow-hover); transform: translateY(-2px); }
+/* Clickable KPI tiles navigate to the related module + apply a filter */
+.drKpiTile.drKpiClickable { cursor: pointer; }
+.drKpiTile.drKpiClickable:active { transform: translateY(0); box-shadow: var(--dr-shadow); }
+/* KPI tile rows flow as a responsive flex grid (replaces removed sap.m.Grid) */
+.drKpiRow { display: flex; flex-wrap: wrap; gap: 12px; }
+.drKpiRow > .drKpiTile,
+.drKpiRow > GenericTile,
+.drKpiRow sapMGGenericTile { flex: 1 1 200px; min-width: 180px; max-width: 240px; box-sizing: border-box; }
+.drKpiRow .sapMGenericTile { width: auto !important; flex: 1 1 200px; min-width: 180px; max-width: 240px; }
+.drKpiTile .drKpiValue {
+    font-size: 1.7rem; font-weight: 700; color: var(--dr-ink); line-height: 1.1;
+}
+.drKpiTile .drKpiLabel {
+    font-size: .82rem; color: var(--dr-ink-soft); text-transform: uppercase;
+    letter-spacing: .4px; font-weight: 600;
+}
+.drKpiTile .drKpiIcon { font-size: 1.1rem; color: var(--dr-brand); opacity: .8; }
+.drKpiTile.drAccent-good  .drKpiValue { color: var(--dr-good); }
+.drKpiTile.drAccent-warn  .drKpiValue { color: var(--dr-warn); }
+.drKpiTile.drAccent-bad   .drKpiValue { color: var(--dr-bad); }
+.drKpiTile.drAccent-brand .drKpiValue { color: var(--dr-brand); }
+
+/* ---- Section / card shells ---- */
+.drSection {
+    background: var(--dr-card);
+    border-radius: var(--dr-radius);
+    box-shadow: var(--dr-shadow);
+    border: 1px solid var(--dr-border);
+    padding: 16px 18px;
+}
+.drSectionTitle {
+    font-size: 1.05rem; font-weight: 700; color: var(--dr-ink);
+    padding-bottom: 10px; margin-bottom: 12px; border-bottom: 2px solid var(--dr-border);
+    display: flex; align-items: center; gap: 8px;
+}
+.drSubtle { color: var(--dr-ink-soft); font-size: .88rem; }
+
+/* ---- Toolbar / page header ---- */
+.drPageHeader {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 4px 12px; flex-wrap: wrap; gap: 8px;
+}
+.drPageTitle { font-size: 1.5rem; font-weight: 700; color: var(--dr-ink); margin: 0; }
+.drPageSub   { font-size: .9rem; color: var(--dr-ink-soft); margin: 0; }
+
+/* ---- Side navigation tweaks ---- */
+.sapTntToolHeader { background: var(--dr-ink) !important; border-bottom: 3px solid var(--dr-brand); }
+.sapTntToolHeader .sapMText, .sapTntToolHeader .sapMBtnText { color: #fff !important; }
+.drSideNav .sapTntSideNavigation { background: #1b3a57 !important; }
+.drSideNav .sapTntNavListItem { color: #cfdcea !important; }
+.drSideNav .sapTntNavItemSelected { background: var(--dr-brand) !important; color: #fff !important; }
+.drBrandText { color: #fff; font-weight: 700; font-size: 1rem; letter-spacing: .3px; }
+
+/* ---- Status chips ---- */
+.drStatusChip { font-weight: 600; }
+
+/* ---- Tables ---- */
+.drTable .sapMListTblHeader, .drTable .sapMTableTH { background: #eef3f8 !important; }
+.drTable .sapMLIBActive { background: #e7f0fb !important; }
+
+/* ---- Progress ---- */
+.drProgress .sapMPIBar { background: var(--dr-brand) !important; }
+
+/* ---- Forms ---- */
+.drFormGrid .sapUiFormResGridCont { padding-bottom: 6px; }
+.drFormLabel { font-weight: 600; color: var(--dr-ink); }
+
+/* ---- Dealer portal scheme cards ---- */
+.drSchemeCard {
+    background: var(--dr-card);
+    border-radius: var(--dr-radius);
+    box-shadow: var(--dr-shadow);
+    border: 1px solid var(--dr-border);
+    border-left: 4px solid var(--dr-brand);
+    transition: box-shadow .2s, transform .2s;
+}
+.drSchemeCard:hover { box-shadow: var(--dr-shadow-hover); transform: translateY(-2px); }
+.drSchemeGrid { display: flex; flex-wrap: wrap; gap: 10px; }
+.drSchemeGrid > .drSchemeCard { flex: 1 1 320px; min-width: 300px; max-width: 420px; box-sizing: border-box; }
+
+/* ---- Helper utility ---- */
+.drMuted { color: var(--dr-ink-soft); }
+.drMono  { font-variant-numeric: tabular-nums; }
+.drGap   { gap: 8px; }
+
+/* hide the bootstrap loader once UI5 takes over */
+#initLoader { display: none !important; }

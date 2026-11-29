@@ -1,0 +1,67 @@
+<mvc:View
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    controllerName="dealerrebate.controller.SettlementsList">
+
+    <Page showHeader="false" class="drPage">
+        <VBox class="sapUiSmallMargin">
+            <HBox alignItems="Start" justifyContent="SpaceBetween" class="drPageHeader" wrap="Wrap">
+                <VBox><Title text="Settlements" class="drPageTitle"/><Text text="S/4HANA credit memo settlement tracking" class="drPageSub"/></VBox>
+                <Button icon="sap-icon://refresh" press="onRefresh" type="Transparent"/>
+            </HBox>
+
+            <VBox class="drSection">
+                <Toolbar>
+                    <Label text="Status:" class="drFormLabel"/>
+                    <Select selectedKey="{ui>/settlementFilter}" change="onFilterChange" autoAdjustWidth="true">
+                        <items>
+                            <core:Item key="" text="All"/>
+                            <core:Item key="SETTLEMENT_PENDING" text="Settlement Pending"/>
+                            <core:Item key="REQUEST_CREATED" text="Request Created"/>
+                            <core:Item key="PROCESSING" text="Processing"/>
+                            <core:Item key="SETTLED" text="Settled"/>
+                            <core:Item key="FAILED" text="Failed"/>
+                            <core:Item key="REPROCESSING" text="Reprocessing"/>
+                        </items>
+                    </Select>
+                    <ToolbarSpacer/>
+                    <Text text="{$/Settlements/@$count} settlements" class="drMuted"/>
+                </Toolbar>
+                <Table id="settlementsTable" class="drTable"
+                    items="{path:'/Settlements', parameters:{orderby:'initiatedOn desc', count:true, expand:'claim,dealer,scheme', select:'ID,settlementAmount,currency,status,creditMemoRequestNo,creditMemoNo,financeRef,settlementDate,integrationMessage,initiatedBy,initiatedOn,claim_ID,claim/claimNo,dealer/name,scheme/name'}}"
+                    growing="true" growingThreshold="15" mode="None">
+                    <columns>
+                        <Column><Text text="Claim"/></Column>
+                        <Column><Text text="Dealer"/></Column>
+                        <Column><Text text="Scheme"/></Column>
+                        <Column hAlign="End"><Text text="Amount"/></Column>
+                        <Column><Text text="Credit Memo Req"/></Column>
+                        <Column><Text text="Credit Memo No"/></Column>
+                        <Column><Text text="Settled On"/></Column>
+                        <Column><Text text="Status"/></Column>
+                        <Column hAlign="End"><Text text=""/></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem type="Navigation" press="onRowPress">
+                            <cells>
+                                <Text text="{claim/claimNo}"/>
+                                <Text text="{dealer/name}"/>
+                                <Text text="{scheme/name}"/>
+                                <Text text="{path:'settlementAmount', formatter:'.formatter.currency'}" class="drMono"/>
+                                <Text text="{creditMemoRequestNo}"/>
+                                <Text text="{creditMemoNo}"/>
+                                <Text text="{path:'settlementDate', formatter:'.formatter.date'}"/>
+                                <ObjectStatus text="{path:'status', formatter:'.formatter.titleCase'}" state="{path:'status', formatter:'.formatter.settlementStatusState'}"/>
+                                <HBox>
+                                    <Button icon="sap-icon://refresh" tooltip="Retry settlement" type="Transparent" visible="{= ${status} === 'FAILED' || ${status} === 'REQUEST_CREATED' || ${status} === 'SETTLEMENT_PENDING'}" press="onRetry"/>
+                                    <Button icon="sap-icon://navigation-right-arrow" type="Transparent" press="onRowPress"/>
+                                </HBox>
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+        </VBox>
+    </Page>
+</mvc:View>

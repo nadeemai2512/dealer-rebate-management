@@ -1,0 +1,50 @@
+<mvc:View
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    controllerName="dealerrebate.controller.Notifications">
+
+    <Page showHeader="false" class="drPage">
+        <VBox class="sapUiSmallMargin">
+            <HBox alignItems="Start" justifyContent="SpaceBetween" class="drPageHeader" wrap="Wrap">
+                <VBox><Title text="Notifications" class="drPageTitle"/><Text text="Scheme, claim and settlement alerts" class="drPageSub"/></VBox>
+                <HBox class="drGap">
+                    <Button text="Mark All Read" press="onMarkAllRead" type="Transparent"/>
+                    <Button icon="sap-icon://refresh" press="onRefresh" type="Transparent"/>
+                </HBox>
+            </HBox>
+
+            <VBox class="drSection">
+                <Toolbar>
+                    <Label text="Category:" class="drFormLabel"/>
+                    <Select selectedKey="{ui>/notifCategoryFilter}" change="onFilterChange" autoAdjustWidth="true">
+                        <items>
+                            <core:Item key="" text="All"/>
+                            <core:Item key="SCHEME" text="Scheme"/>
+                            <core:Item key="ENROLLMENT" text="Enrollment"/>
+                            <core:Item key="REBATE" text="Rebate"/>
+                            <core:Item key="CLAIM" text="Claim"/>
+                            <core:Item key="APPROVAL" text="Approval"/>
+                            <core:Item key="SETTLEMENT" text="Settlement"/>
+                        </items>
+                    </Select>
+                    <Label text="Show:" class="drFormLabel"/>
+                    <Select selectedKey="{ui>/notifReadFilter}" change="onFilterChange" autoAdjustWidth="true">
+                        <items><core:Item key="" text="All"/><core:Item key="false" text="Unread"/><core:Item key="true" text="Read"/></items>
+                    </Select>
+                    <ToolbarSpacer/>
+                    <Text text="{$/Notifications/@$count} notifications" class="drMuted"/>
+                </Toolbar>
+                <List id="notifList" class="drTable" items="{path:'/Notifications', parameters:{orderby:'createdAt desc', count:true}}" mode="None" growing="true" growingThreshold="20">
+                    <StandardListItem type="Active" press="onItemPress"
+                        title="{title}"
+                        description="{message}"
+                        info="{path:'createdAt', formatter:'.formatter.dateTime'} · {recipientRole}"
+                        icon="{= ${category} === 'CLAIM' ? 'sap-icon://request' : (${category} === 'SETTLEMENT' ? 'sap-icon://payment-approval' : (${category} === 'APPROVAL' ? 'sap-icon://approvals' : 'sap-icon://alert'))}"
+                        iconDensity="One"
+                        counter="{= ${isRead} === false ? 1 : 0 }"/>
+                </List>
+            </VBox>
+        </VBox>
+    </Page>
+</mvc:View>

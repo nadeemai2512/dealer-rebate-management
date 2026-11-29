@@ -1,0 +1,94 @@
+<mvc:View
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:f="sap.ui.layout.form"
+    xmlns:core="sap.ui.core"
+    controllerName="dealerrebate.controller.SchemeForm">
+
+    <Page showHeader="false" class="drPage">
+        <VBox class="sapUiSmallMargin">
+
+            <HBox alignItems="Start" justifyContent="SpaceBetween" class="drPageHeader" wrap="Wrap">
+                <VBox><Title text="{form>/title}" class="drPageTitle"/><Text text="{form>/subtitle}" class="drPageSub"/></VBox>
+                <HBox class="drGap">
+                    <Button text="Save Scheme" type="Emphasized" icon="sap-icon://save" press="onSave"/>
+                    <Button text="Cancel" press="onCancel"/>
+                </HBox>
+            </HBox>
+
+            <!-- Scheme fields -->
+            <f:Form class="drSection sapUiSmallMarginBottom" editable="true">
+                <f:layout><f:ResponsiveGridLayout/></f:layout>
+                <f:formContainers>
+                    <f:FormContainer>
+                        <f:formElements>
+                            <f:FormElement label="Scheme Name"><f:fields><Input value="{form>/name}" required="true" placeholder="e.g. Q3 Festive Volume Rebate"/></f:fields></f:FormElement>
+                            <f:FormElement label="Description"><f:fields><TextArea value="{form>/description}" rows="2" growing="true"/></f:fields></f:FormElement>
+                            <f:FormElement label="Scheme Type"><f:fields><Select selectedKey="{form>/type}" items="{ui>/schemeTypes}"><items><core:Item key="{ui>}" text="{ui>}"/></items></Select></f:fields></f:FormElement>
+                            <f:FormElement label="Objective"><f:fields><Input value="{form>/objective}"/></f:fields></f:FormElement>
+                        </f:formElements>
+                    </f:FormContainer>
+                    <f:FormContainer>
+                        <f:formElements>
+                            <f:FormElement label="Region"><f:fields><Select selectedKey="{form>/region}" items="{ui>/regions}"><items><core:Item key="{ui>}" text="{ui>}"/></items></Select></f:fields></f:FormElement>
+                            <f:FormElement label="Dealer Tier"><f:fields><Select selectedKey="{form>/applicableDealerTier}" items="{ui>/tiers}"><items><core:Item key="{ui>}" text="{ui>}"/></items></Select></f:fields></f:FormElement>
+                            <f:FormElement label="Dealer Type"><f:fields><Select selectedKey="{form>/applicableDealerType}" items="{ui>/dealerTypes}"><items><core:Item key="{ui>}" text="{ui>}"/></items></Select></f:fields></f:FormElement>
+                            <f:FormElement label="Product Category"><f:fields><Input value="{form>/productCategory}" placeholder="FMCG / PREMIUM / SUMMER …"/></f:fields></f:FormElement>
+                        </f:formElements>
+                    </f:FormContainer>
+                    <f:FormContainer>
+                        <f:formElements>
+                            <f:FormElement label="Start Date"><f:fields><DatePicker value="{form>/startDate}" displayFormat="dd MMM yyyy" required="true"/></f:fields></f:FormElement>
+                            <f:FormElement label="End Date"><f:fields><DatePicker value="{form>/endDate}" displayFormat="dd MMM yyyy" required="true"/></f:fields></f:FormElement>
+                            <f:FormElement label="Claim Deadline"><f:fields><DatePicker value="{form>/claimDeadline}" displayFormat="dd MMM yyyy"/></f:fields></f:FormElement>
+                            <f:FormElement label="Currency"><f:fields><Input value="{form>/currency}" maxLength="3"/></f:fields></f:FormElement>
+                        </f:formElements>
+                    </f:FormContainer>
+                    <f:FormContainer>
+                        <f:formElements>
+                            <f:FormElement label="Growth Target %"><f:fields><Input value="{form>/growthTargetPct}" type="Number" placeholder="110"/></f:fields></f:FormElement>
+                            <f:FormElement label="Early-Bird Threshold %"><f:fields><Input value="{form>/earlyBirdThresholdPct}" type="Number" placeholder="50"/></f:fields></f:FormElement>
+                            <f:FormElement label="Early-Bird Bonus"><f:fields><Input value="{form>/earlyBirdBonusAmt}" type="Number"/></f:fields></f:FormElement>
+                            <f:FormElement label="Overdue Penalty %"><f:fields><Input value="{form>/overduePenaltyPct}" type="Number" placeholder="0.5"/></f:fields></f:FormElement>
+                        </f:formElements>
+                    </f:FormContainer>
+                </f:formContainers>
+            </f:Form>
+
+            <!-- Slab editor -->
+            <VBox class="drSection">
+                <HBox alignItems="Center" justifyContent="SpaceBetween" class="drSectionTitle">
+                    <Text text="Rebate Slabs"/>
+                    <Button text="Add Slab" icon="sap-icon://add" type="Emphasized" press="onAddSlab"/>
+                </HBox>
+                <Text text="Max Target = 0 means 'above' (open-ended top slab). Bonus applies on the top slab achieved." class="drSubtle sapUiSmallMarginBottom"/>
+                <Table id="slabTable" class="drTable" items="{form>/slabs}" mode="None">
+                    <columns>
+                        <Column width="60px"><Text text="Slab"/></Column>
+                        <Column><Text text="Description"/></Column>
+                        <Column hAlign="End"><Text text="Min Target"/></Column>
+                        <Column hAlign="End"><Text text="Max Target"/></Column>
+                        <Column hAlign="End"><Text text="Rebate %"/></Column>
+                        <Column hAlign="End"><Text text="Fixed Bonus"/></Column>
+                        <Column hAlign="End"><Text text=""/></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem>
+                            <cells>
+                                <Text text="{form>slabNo}"/>
+                                <Input value="{form>description}" placeholder="Slab description"/>
+                                <Input value="{form>minTarget}" type="Number"/>
+                                <Input value="{form>maxTarget}" type="Number"/>
+                                <Input value="{form>rebatePct}" type="Number"/>
+                                <Input value="{form>fixedBonus}" type="Number"/>
+                                <Button icon="sap-icon://delete" type="Transparent" press="onDeleteSlab"/>
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+                <Text text="No slabs yet. Add at least one slab before saving." class="drSubtle" visible="{= !${form>/slabs}.length }"/>
+            </VBox>
+
+        </VBox>
+    </Page>
+</mvc:View>

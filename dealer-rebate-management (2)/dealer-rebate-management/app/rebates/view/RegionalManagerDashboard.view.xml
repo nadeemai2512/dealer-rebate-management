@@ -1,0 +1,59 @@
+<mvc:View
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    controllerName="dealerrebate.controller.RegionalManagerDashboard">
+
+    <Page showHeader="false" class="drPage">
+        <VBox class="sapUiSmallMargin">
+            <HBox alignItems="Start" justifyContent="SpaceBetween" class="drPageHeader" wrap="Wrap">
+                <VBox><Title text="Regional Manager Dashboard" class="drPageTitle"/><Text text="Regional dealers, sales and pending approvals" class="drPageSub"/></VBox>
+                <HBox class="drGap">
+                    <Label text="Region:" class="drFormLabel"/>
+                    <Select selectedKey="{ui>/rmRegion}" change="onRegionChange" autoAdjustWidth="true">
+                        <items><core:Item key="ALL" text="All"/><core:Item key="NORTH" text="North"/><core:Item key="SOUTH" text="South"/><core:Item key="EAST" text="East"/><core:Item key="WEST" text="West"/><core:Item key="CENTRAL" text="Central"/></items>
+                    </Select>
+                    <Button icon="sap-icon://refresh" press="onRefresh" type="Transparent"/>
+                </HBox>
+            </HBox>
+
+            <HBox id="kpiRow1" wrap="Wrap" class="drKpiRow sapUiSmallMarginBottom">
+                <VBox class="drKpiTile drAccent-brand"><customData><core:CustomData key="navRoute" value="dealers"/><core:CustomData key="navLabel" value="All Dealers"/></customData><Text text="{i18n>kpi.totalDealers}" class="drKpiLabel"/><Text text="{kpi>/totalDealers}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile drAccent-brand"><customData><core:CustomData key="navRoute" value="sales"/><core:CustomData key="navLabel" value="Sales Transactions"/></customData><Text text="{i18n>kpi.regionalSales}" class="drKpiLabel"/><Text text="{path:'kpi>/regionalSales', formatter:'.formatter.currency'}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile drAccent-good"><customData><core:CustomData key="navRoute" value="schemes"/><core:CustomData key="navField" value="status"/><core:CustomData key="navValues" value="ACTIVE"/><core:CustomData key="navLabel" value="Active Schemes"/></customData><Text text="{i18n>kpi.activeSchemes}" class="drKpiLabel"/><Text text="{kpi>/activeSchemes}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile drAccent-warn"><customData><core:CustomData key="navRoute" value="claims"/><core:CustomData key="navField" value="status"/><core:CustomData key="navValues" value="PENDING_DEALER_CONFIRMATION,CONFIRMED,UNDER_REVIEW"/><core:CustomData key="navLabel" value="Pending Claims"/></customData><Text text="{i18n>kpi.pendingClaims}" class="drKpiLabel"/><Text text="{kpi>/pendingClaims}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile drAccent-bad"><customData><core:CustomData key="navRoute" value="claims"/><core:CustomData key="navField" value="status"/><core:CustomData key="navValues" value="DISPUTED"/><core:CustomData key="navLabel" value="Disputed Claims"/></customData><Text text="{i18n>kpi.disputedClaims}" class="drKpiLabel"/><Text text="{kpi>/disputedClaims}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile drAccent-warn"><customData><core:CustomData key="navRoute" value="approvals"/><core:CustomData key="navField" value="decision"/><core:CustomData key="navValues" value="PENDING"/><core:CustomData key="navLabel" value="Pending Approvals"/></customData><Text text="{i18n>kpi.pendingApprovals}" class="drKpiLabel"/><Text text="{kpi>/pendingApprovals}" class="drKpiValue"/></VBox>
+            </HBox>
+
+            <VBox class="drSection sapUiSmallMarginBottom">
+                <Text text="Dealers in Region" class="drSectionTitle"/>
+                <Table id="dealersTable" class="drTable" items="{path:'/Dealers', parameters:{count:true, select:'ID,name,dealerCode,tier,region,creditStatus,historicalSales,overdueInvoices'}}" mode="None" growing="true" growingThreshold="10">
+                    <columns>
+                        <Column><Text text="Dealer"/></Column><Column><Text text="Tier"/></Column><Column><Text text="Credit"/></Column>
+                        <Column hAlign="End"><Text text="Historical Sales"/></Column><Column hAlign="End"><Text text="Overdue"/></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem type="Navigation" press="onDealerPress">
+                            <cells><VBox><Text text="{name}"/><Text text="{dealerCode}" class="drMuted"/></VBox><Text text="{tier}"/><ObjectStatus text="{path:'creditStatus', formatter:'.formatter.titleCase'}" state="{= ${creditStatus} === 'GOOD' ? 'Success' : (${creditStatus} === 'WATCH' ? 'Warning' : 'Error')}"/><Text text="{path:'historicalSales', formatter:'.formatter.currency'}" class="drMono"/><Text text="{path:'overdueInvoices', formatter:'.formatter.currency'}"/></cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+
+            <VBox class="drSection">
+                <Text text="Pending Approvals" class="drSectionTitle"/>
+                <Table id="approvalsTable" class="drTable" items="{path:'/Approvals', parameters:{count:true, expand:'claim', select:'ID,level,approverRole,decision,decidedOn,claim_ID,claim/claimNo,claim/claimAmount,claim/status'}}" mode="None" growing="true" growingThreshold="10">
+                    <columns>
+                        <Column><Text text="Level"/></Column><Column><Text text="Claim"/></Column><Column hAlign="End"><Text text="Amount"/></Column><Column><Text text="Role"/></Column><Column><Text text="Decision"/></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem type="Navigation" press="onApprovalPress">
+                            <cells><Text text="{level}"/><Text text="{claim/claimNo}"/><Text text="{path:'claim/claimAmount', formatter:'.formatter.currency'}"/><Text text="{approverRole}"/><ObjectStatus text="{path:'decision', formatter:'.formatter.titleCase'}" state="{path:'decision', formatter:'.formatter.approvalState'}"/></cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+        </VBox>
+    </Page>
+</mvc:View>

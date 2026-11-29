@@ -1,0 +1,54 @@
+<mvc:View
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    controllerName="dealerrebate.controller.ApprovalsList">
+
+    <Page showHeader="false" class="drPage">
+        <VBox class="sapUiSmallMargin">
+            <HBox alignItems="Start" justifyContent="SpaceBetween" class="drPageHeader" wrap="Wrap">
+                <VBox><Title text="Approvals" class="drPageTitle"/><Text text="Multi-level claim approval workflow" class="drPageSub"/></VBox>
+                <Button icon="sap-icon://refresh" press="onRefresh" type="Transparent"/>
+            </HBox>
+
+            <VBox class="drSection">
+                <Toolbar>
+                    <Label text="Decision:" class="drFormLabel"/>
+                    <Select selectedKey="{ui>/approvalFilter}" change="onFilterChange" autoAdjustWidth="true">
+                        <items><core:Item key="" text="All"/><core:Item key="PENDING" text="Pending"/><core:Item key="APPROVED" text="Approved"/><core:Item key="REJECTED" text="Rejected"/></items>
+                    </Select>
+                    <ToolbarSpacer/>
+                    <Text text="{$/Approvals/@$count} approvals" class="drMuted"/>
+                </Toolbar>
+                <Table id="approvalsTable" class="drTable"
+                    items="{path:'/Approvals', parameters:{orderby:'decidedOn desc', count:true, expand:'claim', select:'ID,level,approverRole,approverName,decision,comments,decidedOn,claim_ID,claim/claimNo,claim/claimAmount,claim/status'}}"
+                    growing="true" growingThreshold="15" mode="None">
+                    <columns>
+                        <Column><Text text="Level"/></Column>
+                        <Column><Text text="Claim"/></Column>
+                        <Column hAlign="End"><Text text="Amount"/></Column>
+                        <Column><Text text="Approver Role"/></Column>
+                        <Column><Text text="Approver"/></Column>
+                        <Column><Text text="Decision"/></Column>
+                        <Column><Text text="Decided On"/></Column>
+                        <Column hAlign="End"><Text text=""/></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem type="Navigation" press="onRowPress">
+                            <cells>
+                                <Text text="{level}"/>
+                                <Text text="{claim/claimNo}"/>
+                                <Text text="{path:'claim/claimAmount', formatter:'.formatter.currency'}" class="drMono"/>
+                                <Text text="{approverRole}"/>
+                                <Text text="{approverName}"/>
+                                <ObjectStatus text="{path:'decision', formatter:'.formatter.titleCase'}" state="{path:'decision', formatter:'.formatter.approvalState'}"/>
+                                <Text text="{path:'decidedOn', formatter:'.formatter.dateTime'}"/>
+                                <Button icon="sap-icon://navigation-right-arrow" type="Transparent"/>
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+        </VBox>
+    </Page>
+</mvc:View>

@@ -1,0 +1,54 @@
+<mvc:View
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    controllerName="dealerrebate.controller.DealerDashboard">
+
+    <Page id="page" showHeader="false" class="drPage">
+        <VBox class="sapUiSmallMargin">
+            <HBox alignItems="Start" justifyContent="SpaceBetween" class="drPageHeader" wrap="Wrap">
+                <VBox>
+                    <Link text="← Dealer Portal" press="onNavBack" class="drPageTitle"/>
+                    <Title text="Dealer Dashboard" class="drPageTitle"/>
+                    <Text text="Viewing as: {dealerCtx>/name} ({dealerCtx>/tier}, {dealerCtx>/region})" class="drPageSub"/>
+                </VBox>
+                <HBox class="drGap">
+                    <Select id="dealerSelect" change="onDealerChange" autoAdjustWidth="true"/>
+                    <Button icon="sap-icon://refresh" press="onRefresh" type="Transparent"/>
+                </HBox>
+            </HBox>
+
+            <!-- Dealer KPI tiles -->
+            <HBox id="kpiRow1" wrap="Wrap" class="drKpiRow sapUiSmallMarginBottom">
+                <VBox class="drKpiTile drAccent-brand"><customData><core:CustomData key="navRoute" value="schemes"/><core:CustomData key="navField" value="status"/><core:CustomData key="navValues" value="ACTIVE"/><core:CustomData key="navLabel" value="Active Schemes"/></customData><Text text="{i18n>kpi.availableSchemes}" class="drKpiLabel"/><Text text="{kpi>/availableSchemes}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile drAccent-good"><customData><core:CustomData key="navRoute" value="schemes"/><core:CustomData key="navLabel" value="All Schemes"/></customData><Text text="{i18n>kpi.enrolledSchemes}" class="drKpiLabel"/><Text text="{kpi>/enrolledSchemes}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile"><customData><core:CustomData key="navRoute" value="rebateCalculations"/><core:CustomData key="navLabel" value="Rebate Calculations"/></customData><Text text="{i18n>kpi.totalTarget}" class="drKpiLabel"/><Text text="{path:'kpi>/totalTarget', formatter:'.formatter.currency'}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile drAccent-brand"><customData><core:CustomData key="navRoute" value="sales"/><core:CustomData key="navLabel" value="Sales Transactions"/></customData><Text text="{i18n>kpi.eligibleLifting}" class="drKpiLabel"/><Text text="{path:'kpi>/eligibleLifting', formatter:'.formatter.currency'}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile drAccent-good"><customData><core:CustomData key="navRoute" value="rebateCalculations"/><core:CustomData key="navLabel" value="Rebate Calculations"/></customData><Text text="{i18n>kpi.achievementPct}" class="drKpiLabel"/><Text text="{path:'kpi>/achievementPct', formatter:'.formatter.percent'}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile"><customData><core:CustomData key="navRoute" value="rebateCalculations"/><core:CustomData key="navLabel" value="Rebate Calculations"/></customData><Text text="{i18n>kpi.currentSlab}" class="drKpiLabel"/><Text text="Slab {kpi>/currentSlabNo}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile drAccent-brand"><customData><core:CustomData key="navRoute" value="rebateCalculations"/><core:CustomData key="navLabel" value="Rebate Calculations"/></customData><Text text="{i18n>kpi.projectedRebate}" class="drKpiLabel"/><Text text="{path:'kpi>/projectedRebate', formatter:'.formatter.currency'}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile drAccent-warn"><customData><core:CustomData key="navRoute" value="claims"/><core:CustomData key="navField" value="status"/><core:CustomData key="navValues" value="SETTLED,REJECTED"/><core:CustomData key="navMode" value="nin"/><core:CustomData key="navLabel" value="Pending Claims"/></customData><Text text="{i18n>kpi.pendingClaimsDealer}" class="drKpiLabel"/><Text text="{kpi>/pendingClaimsDealer}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile drAccent-good"><customData><core:CustomData key="navRoute" value="claims"/><core:CustomData key="navField" value="status"/><core:CustomData key="navValues" value="SETTLED"/><core:CustomData key="navLabel" value="Settled Claims"/></customData><Text text="{i18n>kpi.settledClaimsDealer}" class="drKpiLabel"/><Text text="{kpi>/settledClaimsDealer}" class="drKpiValue"/></VBox>
+            </HBox>
+
+            <!-- Per-scheme progress -->
+            <VBox class="drSection">
+                <Text text="Scheme Progress" class="drSectionTitle"/>
+                <VBox id="progressBox" items="{path:'/Enrollments', parameters:{expand:'scheme', select:'ID,scheme_ID,scheme/name,scheme/startDate,scheme/endDate,target,eligibleLifting,achievementPct,currentSlabNo,currentRebatePct,projectedRebate,remainingTarget'}}" class="drTable">
+                    <VBox class="drSection sapUiSmallMarginBottom">
+                        <HBox alignItems="Center" justifyContent="SpaceBetween">
+                            <Title text="{scheme/name}" level="H3"/>
+                            <Text text="Slab {currentSlabNo} · {path:'currentRebatePct', formatter:'.formatter.percent'}"/>
+                        </HBox>
+                        <Text text="Target {path:'target', formatter:'.formatter.currency'} · Eligible Lifting {path:'eligibleLifting', formatter:'.formatter.currency'} · Validity {path:'scheme/startDate', formatter:'.formatter.date'} → {path:'scheme/endDate', formatter:'.formatter.date'}" class="drSubtle sapUiTinyMarginBottom"/>
+                        <ProgressIndicator class="drProgress" percentValue="{path:'achievementPct', formatter:'.formatter.progressClamped'}" displayValue="{path:'achievementPct', formatter:'.formatter.percent'} achieved" state="{= ${achievementPct} >= 100 ? 'Success' : (${achievementPct} >= 50 ? 'Information' : 'Warning')}"/>
+                        <HBox alignItems="Center" justifyContent="SpaceBetween" class="sapUiTinyMarginTop">
+                            <Text text="{parts:[{path:'remainingTarget'},{path:'scheme/endDate'}], formatter:'.formatter.gapMessage'}" class="drSubtle"/>
+                            <Text text="Projected Rebate: {path:'projectedRebate', formatter:'.formatter.currency'}" class="drMono drFormLabel"/>
+                        </HBox>
+                    </VBox>
+                </VBox>
+            </VBox>
+        </VBox>
+    </Page>
+</mvc:View>

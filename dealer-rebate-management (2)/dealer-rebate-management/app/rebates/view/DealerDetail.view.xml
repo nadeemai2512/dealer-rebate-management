@@ -1,0 +1,89 @@
+<mvc:View
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:l="sap.ui.layout"
+    xmlns:core="sap.ui.core"
+    controllerName="dealerrebate.controller.DealerDetail">
+
+    <Page id="page" showHeader="false" class="drPage">
+        <VBox class="sapUiSmallMargin">
+            <HBox alignItems="Start" justifyContent="SpaceBetween" class="drPageHeader" wrap="Wrap">
+                <VBox>
+                    <Link text="← Dealers" press="onNavBack" class="drPageTitle"/>
+                    <Title text="{name}" class="drPageTitle"/>
+                    <Text text="{dealerCode} · {tier} · {region} · Customer {customerNo}" class="drPageSub"/>
+                </VBox>
+                <Button text="Open Dealer Dashboard" icon="sap-icon://browse-folder" type="Emphasized" press="onOpenDashboard"/>
+            </HBox>
+
+            <VBox class="drSection sapUiSmallMarginBottom">
+                <Text text="Dealer Profile" class="drSectionTitle"/>
+                <l:Grid defaultSpan="XL2 L3 M6 S12">
+                    <VBox><Text text="Tier" class="drSubtle"/><Text text="{tier}"/></VBox>
+                    <VBox><Text text="Region" class="drSubtle"/><Text text="{region}"/></VBox>
+                    <VBox><Text text="Type" class="drSubtle"/><Text text="{dealerType}"/></VBox>
+                    <VBox><Text text="Credit Status" class="drSubtle"/><ObjectStatus text="{path:'creditStatus', formatter:'.formatter.titleCase'}" state="{= ${creditStatus} === 'GOOD' ? 'Success' : (${creditStatus} === 'WATCH' ? 'Warning' : 'Error')}"/></VBox>
+                    <VBox><Text text="Email" class="drSubtle"/><Text text="{contactEmail}"/></VBox>
+                    <VBox><Text text="Phone" class="drSubtle"/><Text text="{contactPhone}"/></VBox>
+                    <VBox><Text text="Historical Sales" class="drSubtle"/><Text text="{path:'historicalSales', formatter:'.formatter.currency'}" class="drMono"/></VBox>
+                    <VBox><Text text="Overdue Invoices" class="drSubtle"/><Text text="{path:'overdueInvoices', formatter:'.formatter.currency'}"/></VBox>
+                    <VBox><Text text="Active" class="drSubtle"/><Text text="{path:'isActive', formatter:'.formatter.yesNo'}"/></VBox>
+                </l:Grid>
+            </VBox>
+
+            <VBox class="drSection sapUiSmallMarginBottom">
+                <Text text="Scheme Enrollments &amp; Progress" class="drSectionTitle"/>
+                <Table id="enrollTable" class="drTable" items="{path:'/Enrollments', parameters:{count:true}}" mode="None" growing="true" growingThreshold="10">
+                    <columns>
+                        <Column><Text text="Scheme"/></Column>
+                        <Column hAlign="End"><Text text="Target"/></Column>
+                        <Column hAlign="End"><Text text="Eligible Lifting"/></Column>
+                        <Column hAlign="End"><Text text="Achievement"/></Column>
+                        <Column><Text text="Current Slab"/></Column>
+                        <Column hAlign="End"><Text text="Projected Rebate"/></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem type="Navigation" press="onEnrollmentPress">
+                            <cells><Text text="{scheme_ID}"/><Text text="{path:'target', formatter:'.formatter.currency'}"/><Text text="{path:'eligibleLifting', formatter:'.formatter.currency'}"/><ProgressIndicator class="drProgress" percentValue="{path:'achievementPct', formatter:'.formatter.progressClamped'}" displayValue="{path:'achievementPct', formatter:'.formatter.percent'}" state="{= ${achievementPct} >= 100 ? 'Success' : (${achievementPct} >= 50 ? 'Information' : 'Warning')}"/><Text text="Slab {currentSlabNo} ({path:'currentRebatePct', formatter:'.formatter.percent'})"/><Text text="{path:'projectedRebate', formatter:'.formatter.currency'}" class="drMono"/></cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+
+            <VBox class="drSection sapUiSmallMarginBottom">
+                <Text text="Claims" class="drSectionTitle"/>
+                <Table id="claimsTable" class="drTable" items="{path:'/Claims', parameters:{count:true}}" mode="None" growing="true" growingThreshold="10">
+                    <columns>
+                        <Column><Text text="Claim No"/></Column>
+                        <Column hAlign="End"><Text text="Amount"/></Column>
+                        <Column><Text text="Status"/></Column>
+                        <Column hAlign="End"><Text text=""/></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem type="Navigation" press="onClaimPress">
+                            <cells><Text text="{claimNo}"/><Text text="{path:'claimAmount', formatter:'.formatter.currency'}"/><ObjectStatus text="{path:'status', formatter:'.formatter.titleCase'}" state="{path:'status', formatter:'.formatter.claimStatusState'}"/><Button icon="sap-icon://navigation-right-arrow" type="Transparent"/></cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+
+            <VBox class="drSection">
+                <Text text="Sales Transactions" class="drSectionTitle"/>
+                <Table id="salesTable" class="drTable" items="{path:'/SalesTransactions', parameters:{count:true}}" mode="None" growing="true" growingThreshold="10">
+                    <columns>
+                        <Column><Text text="Invoice"/></Column>
+                        <Column><Text text="Type"/></Column>
+                        <Column><Text text="Date"/></Column>
+                        <Column hAlign="End"><Text text="Gross"/></Column>
+                        <Column hAlign="End"><Text text="Net Eligible"/></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem>
+                            <cells><Text text="{invoiceNo}"/><ObjectStatus text="{transactionType}" state="{= ${transactionType} === 'RETURN' ? 'Error' : 'None'}"/><Text text="{path:'billingDate', formatter:'.formatter.date'}"/><Text text="{path:'grossAmount', formatter:'.formatter.currency'}"/><Text text="{path:'netEligibleAmount', formatter:'.formatter.currency'}" class="drMono"/></cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+        </VBox>
+    </Page>
+</mvc:View>

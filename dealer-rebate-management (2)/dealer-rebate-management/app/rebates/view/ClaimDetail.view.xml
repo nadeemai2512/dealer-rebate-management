@@ -1,0 +1,109 @@
+<mvc:View
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:l="sap.ui.layout"
+    xmlns:core="sap.ui.core"
+    controllerName="dealerrebate.controller.ClaimDetail">
+
+    <Page id="page" showHeader="false" class="drPage">
+        <VBox class="sapUiSmallMargin">
+            <HBox alignItems="Start" justifyContent="SpaceBetween" class="drPageHeader" wrap="Wrap">
+                <VBox>
+                    <Link text="← Claims" press="onNavBack" class="drPageTitle"/>
+                    <Title text="{claimNo}" class="drPageTitle"/>
+                    <Text text="{dealer/name} · {scheme/name}" class="drPageSub"/>
+                </VBox>
+                <HBox class="drGap">
+                    <Button text="Confirm" type="Accept" visible="{= ${status} === 'PENDING_DEALER_CONFIRMATION' || ${status} === 'CALCULATED'}" press="onConfirm"/>
+                    <Button text="Raise Dispute" type="Reject" visible="{= ${status} === 'PENDING_DEALER_CONFIRMATION' || ${status} === 'CONFIRMED'}" press="onDispute"/>
+                    <Button text="Approve" type="Accept" visible="{= ${status} === 'DISPUTED' || ${status} === 'UNDER_REVIEW'}" press="onApprove"/>
+                    <Button text="Reject" type="Reject" visible="{= ${status} === 'DISPUTED' || ${status} === 'UNDER_REVIEW'}" press="onReject"/>
+                </HBox>
+            </HBox>
+
+            <VBox class="drSection sapUiSmallMarginBottom">
+                <Text text="Claim Summary" class="drSectionTitle"/>
+                <l:Grid defaultSpan="XL2 L3 M6 S12">
+                    <VBox><Text text="Status" class="drSubtle"/><ObjectStatus text="{path:'status', formatter:'.formatter.titleCase'}" state="{path:'status', formatter:'.formatter.claimStatusState'}"/></VBox>
+                    <VBox><Text text="Claim Amount" class="drSubtle"/><Text text="{path:'claimAmount', formatter:'.formatter.currency'}" class="drMono"/></VBox>
+                    <VBox><Text text="Approved Amount" class="drSubtle"/><Text text="{path:'approvedAmount', formatter:'.formatter.currency'}" class="drMono"/></VBox>
+                    <VBox><Text text="Dispute Flag" class="drSubtle"/><Text text="{path:'disputeFlag', formatter:'.formatter.yesNo'}"/></VBox>
+                    <VBox><Text text="Dealer Confirmed" class="drSubtle"/><Text text="{path:'dealerConfirmedOn', formatter:'.formatter.dateTime'}"/></VBox>
+                </l:Grid>
+            </VBox>
+
+            <VBox class="drSection sapUiSmallMarginBottom">
+                <Text text="Rebate Calculation" class="drSectionTitle"/>
+                <l:Grid defaultSpan="XL2 L3 M6 S12">
+                    <VBox><Text text="Net Eligible Lifting" class="drSubtle"/><Text text="{path:'calculation/netEligibleLifting', formatter:'.formatter.currency'}"/></VBox>
+                    <VBox><Text text="Achieved Slab" class="drSubtle"/><Text text="Slab {calculation/achievedSlabNo} ({path:'calculation/achievedRebatePct', formatter:'.formatter.percent'})"/></VBox>
+                    <VBox><Text text="Base Rebate" class="drSubtle"/><Text text="{path:'calculation/baseRebate', formatter:'.formatter.currency'}"/></VBox>
+                    <VBox><Text text="Fixed Bonus" class="drSubtle"/><Text text="{path:'calculation/fixedBonus', formatter:'.formatter.currency'}"/></VBox>
+                    <VBox><Text text="Growth Incentive" class="drSubtle"/><Text text="{path:'calculation/growthIncentive', formatter:'.formatter.currency'}"/></VBox>
+                    <VBox><Text text="Early-Bird Bonus" class="drSubtle"/><Text text="{path:'calculation/earlyBirdBonus', formatter:'.formatter.currency'}"/></VBox>
+                    <VBox><Text text="Penalty Deduction" class="drSubtle"/><Text text="{path:'calculation/penaltyDeduction', formatter:'.formatter.currency'}"/></VBox>
+                    <VBox><Text text="Final Rebate" class="drSubtle"/><Text text="{path:'calculation/finalRebate', formatter:'.formatter.currency'}" class="drMono"/></VBox>
+                </l:Grid>
+                <Link text="Open full statement →" press="onOpenStatement" class="sapUiTinyMarginTop"/>
+            </VBox>
+
+            <VBox class="drSection sapUiSmallMarginBottom">
+                <Text text="Disputes" class="drSectionTitle"/>
+                <Table class="drTable" items="{disputes}" mode="None">
+                    <columns>
+                        <Column><Text text="Type"/></Column>
+                        <Column><Text text="Description"/></Column>
+                        <Column hAlign="End"><Text text="Amount"/></Column>
+                        <Column><Text text="Invoice"/></Column>
+                        <Column><Text text="Status"/></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem>
+                            <cells><Text text="{path:'disputeType', formatter:'.formatter.titleCase'}"/><Text text="{description}"/><Text text="{path:'disputedAmount', formatter:'.formatter.currency'}"/><Text text="{invoiceNo}"/><ObjectStatus text="{path:'status', formatter:'.formatter.titleCase'}"/></cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+                <Text text="No disputes raised." class="drSubtle" visible="{= !${disputes}.length }"/>
+            </VBox>
+
+            <VBox class="drSection sapUiSmallMarginBottom">
+                <Text text="Approval Workflow" class="drSectionTitle"/>
+                <Table class="drTable" items="{approvals}" mode="None">
+                    <columns>
+                        <Column><Text text="Level"/></Column>
+                        <Column><Text text="Approver Role"/></Column>
+                        <Column><Text text="Approver"/></Column>
+                        <Column><Text text="Decision"/></Column>
+                        <Column><Text text="Comments"/></Column>
+                        <Column><Text text="Decided On"/></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem>
+                            <cells><Text text="{level}"/><Text text="{approverRole}"/><Text text="{approverName}"/><ObjectStatus text="{path:'decision', formatter:'.formatter.titleCase'}" state="{path:'decision', formatter:'.formatter.approvalState'}"/><Text text="{comments}"/><Text text="{path:'decidedOn', formatter:'.formatter.dateTime'}"/></cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+
+            <VBox class="drSection">
+                <Text text="Settlement" class="drSectionTitle"/>
+                <Table id="settlementTable" class="drTable" items="{path:'/Settlements', parameters:{count:true}}" mode="None">
+                    <columns>
+                        <Column><Text text="Amount"/></Column>
+                        <Column><Text text="Credit Memo Req"/></Column>
+                        <Column><Text text="Credit Memo No"/></Column>
+                        <Column><Text text="Settlement Date"/></Column>
+                        <Column><Text text="Status"/></Column>
+                        <Column hAlign="End"><Text text=""/></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem>
+                            <cells><Text text="{path:'settlementAmount', formatter:'.formatter.currency'}"/><Text text="{creditMemoRequestNo}"/><Text text="{creditMemoNo}"/><Text text="{path:'settlementDate', formatter:'.formatter.date'}"/><ObjectStatus text="{path:'status', formatter:'.formatter.titleCase'}" state="{path:'status', formatter:'.formatter.settlementStatusState'}"/><Button icon="sap-icon://refresh" tooltip="Retry settlement" type="Transparent" visible="{= ${status} === 'FAILED' || ${status} === 'REQUEST_CREATED'}" press="onRetrySettlement"/></cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+                <Text text="No settlement record yet. Settlement is created automatically after approval." class="drSubtle" visible="{ui>/noSettlement}"/>
+            </VBox>
+        </VBox>
+    </Page>
+</mvc:View>

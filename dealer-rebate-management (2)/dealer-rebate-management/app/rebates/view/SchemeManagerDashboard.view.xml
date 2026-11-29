@@ -1,0 +1,89 @@
+<mvc:View
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:viz="sap.viz.ui5.controls"
+    xmlns:viz.data="sap.viz.ui5.data"
+    controllerName="dealerrebate.controller.SchemeManagerDashboard">
+
+    <Page showHeader="false" class="drPage">
+        <VBox class="sapUiSmallMargin">
+
+            <HBox alignItems="Start" justifyContent="SpaceBetween" class="drPageHeader" wrap="Wrap">
+                <VBox><Title text="Scheme Manager Dashboard" class="drPageTitle"/><Text text="Scheme lifecycle, enrollment and projected rebate liability" class="drPageSub"/></VBox>
+                <HBox class="drGap">
+                    <Button text="New Scheme" type="Emphasized" icon="sap-icon://add" press="onNewScheme"/>
+                    <Button icon="sap-icon://refresh" press="onRefresh" tooltip="Refresh"/>
+                </HBox>
+            </HBox>
+
+            <!-- Scheme KPI tiles -->
+            <HBox id="kpiRow1" wrap="Wrap" class="drKpiRow sapUiSmallMarginBottom">
+                <VBox class="drKpiTile drAccent-brand"><customData><core:CustomData key="navRoute" value="schemes"/><core:CustomData key="navLabel" value="All Schemes"/></customData><Text text="{i18n>kpi.totalSchemes}" class="drKpiLabel"/><Text text="{kpi>/totalSchemes}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile"><customData><core:CustomData key="navRoute" value="schemes"/><core:CustomData key="navField" value="status"/><core:CustomData key="navValues" value="DRAFT"/><core:CustomData key="navLabel" value="Draft Schemes"/></customData><Text text="{i18n>kpi.draftSchemes}" class="drKpiLabel"/><Text text="{kpi>/draftSchemes}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile drAccent-good"><customData><core:CustomData key="navRoute" value="schemes"/><core:CustomData key="navField" value="status"/><core:CustomData key="navValues" value="ACTIVE"/><core:CustomData key="navLabel" value="Active Schemes"/></customData><Text text="{i18n>kpi.activeSchemes}" class="drKpiLabel"/><Text text="{kpi>/activeSchemes}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile drAccent-warn"><customData><core:CustomData key="navRoute" value="schemes"/><core:CustomData key="navField" value="status"/><core:CustomData key="navValues" value="UNDER_APPROVAL"/><core:CustomData key="navLabel" value="Schemes Pending Approval"/></customData><Text text="{i18n>kpi.pendingApproval}" class="drKpiLabel"/><Text text="{kpi>/pendingApproval}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile"><customData><core:CustomData key="navRoute" value="schemes"/><core:CustomData key="navField" value="status"/><core:CustomData key="navValues" value="ACTIVE,CLOSED,CALCULATED,SETTLED"/><core:CustomData key="navLabel" value="Published Schemes"/></customData><Text text="{i18n>kpi.publishedSchemes}" class="drKpiLabel"/><Text text="{kpi>/publishedSchemes}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile"><customData><core:CustomData key="navRoute" value="schemes"/><core:CustomData key="navField" value="status"/><core:CustomData key="navValues" value="CLOSED,CALCULATED,SETTLED"/><core:CustomData key="navLabel" value="Closed Schemes"/></customData><Text text="{i18n>kpi.closedSchemes}" class="drKpiLabel"/><Text text="{kpi>/closedSchemes}" class="drKpiValue"/></VBox>
+            </HBox>
+
+            <!-- Enrollment / rebate liability tiles -->
+            <HBox id="kpiRow2" wrap="Wrap" class="drKpiRow sapUiSmallMarginBottom">
+                <VBox class="drKpiTile drAccent-brand"><customData><core:CustomData key="navRoute" value="dealers"/><core:CustomData key="navLabel" value="Dealers"/></customData><Text text="{i18n>kpi.totalEnrolledDealers}" class="drKpiLabel"/><Text text="{kpi>/totalEnrolledDealers}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile drAccent-brand"><customData><core:CustomData key="navRoute" value="rebateCalculations"/><core:CustomData key="navLabel" value="Rebate Calculations"/></customData><Text text="{i18n>kpi.totalProjectedRebate}" class="drKpiLabel"/><Text text="{path:'kpi>/totalProjectedRebate', formatter:'.formatter.currency'}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile"><customData><core:CustomData key="navRoute" value="rebateCalculations"/><core:CustomData key="navLabel" value="Rebate Calculations"/></customData><Text text="{i18n>kpi.totalCalculatedRebate}" class="drKpiLabel"/><Text text="{path:'kpi>/totalCalculatedRebate', formatter:'.formatter.currency'}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile drAccent-good"><customData><core:CustomData key="navRoute" value="settlements"/><core:CustomData key="navField" value="status"/><core:CustomData key="navValues" value="SETTLED"/><core:CustomData key="navLabel" value="Settled Rebates"/></customData><Text text="{i18n>kpi.totalSettledRebate}" class="drKpiLabel"/><Text text="{path:'kpi>/totalSettledRebate', formatter:'.formatter.currency'}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile drAccent-warn"><customData><core:CustomData key="navRoute" value="claims"/><core:CustomData key="navField" value="status"/><core:CustomData key="navValues" value="PENDING_DEALER_CONFIRMATION,CONFIRMED,UNDER_REVIEW,SETTLEMENT_PENDING"/><core:CustomData key="navLabel" value="Pending Claims"/></customData><Text text="{i18n>kpi.pendingClaims}" class="drKpiLabel"/><Text text="{kpi>/pendingClaims}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile drAccent-bad"><customData><core:CustomData key="navRoute" value="claims"/><core:CustomData key="navField" value="status"/><core:CustomData key="navValues" value="DISPUTED"/><core:CustomData key="navLabel" value="Disputed Claims"/></customData><Text text="{i18n>kpi.disputedClaims}" class="drKpiLabel"/><Text text="{kpi>/disputedClaims}" class="drKpiValue"/></VBox>
+            </HBox>
+
+            <!-- Schemes table -->
+            <VBox class="drSection sapUiSmallMarginBottom">
+                <HBox alignItems="Center" justifyContent="SpaceBetween" class="drSectionTitle">
+                    <Text text="Recent Schemes"/>
+                    <Link text="View all schemes" press="onNavSchemes"/>
+                </HBox>
+                <Table id="schemesTable" class="drTable" items="{path:'/Schemes', parameters:{orderby:'createdAt desc', count:true, select:'ID,schemeNo,name,type,status,region,startDate,endDate,totalEnrolledDealers,totalProjectedRebate'}}" growing="true" growingThreshold="8" mode="None">
+                    <columns>
+                        <Column><Text text="Scheme"/></Column>
+                        <Column><Text text="Type"/></Column>
+                        <Column><Text text="Region"/></Column>
+                        <Column><Text text="Status"/></Column>
+                        <Column><Text text="Validity"/></Column>
+                        <Column><Text text="Enrolled"/></Column>
+                        <Column hAlign="End"><Text text="Projected Rebate"/></Column>
+                        <Column hAlign="End"><Text text=""/></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem type="Navigation" press="onSchemePress">
+                            <cells>
+                                <VBox><Text text="{name}" maxLines="1"/><Text text="{schemeNo}" class="drMuted"/></VBox>
+                                <Text text="{type}"/>
+                                <Text text="{region}"/>
+                                <ObjectStatus text="{path:'status', formatter:'.formatter.titleCase'}" state="{path:'status', formatter:'.formatter.schemeStatusState'}" class="drStatusChip"/>
+                                <Text text="{path:'startDate', formatter:'.formatter.date'} · {path:'endDate', formatter:'.formatter.date'}"/>
+                                <Text text="{path:'totalEnrolledDealers', formatter:'.formatter.number'}"/>
+                                <Text text="{path:'totalProjectedRebate', formatter:'.formatter.currency'}" class="drMono" wrapping="false"/>
+                                <Button icon="sap-icon://navigation-right-arrow" type="Transparent" press="onSchemePress"/>
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+
+            <!-- Chart: projected rebate by scheme -->
+            <VBox class="drSection">
+                <Text text="Projected Rebate by Scheme" class="drSectionTitle"/>
+                <viz:VizFrame id="rebateChart" width="100%" height="300px" vizType="bar">
+                    <viz:dataset>
+                        <viz.data:FlattenedDataset data="{chart>/rows}">
+                            <viz.data:dimensions><viz.data:DimensionDefinition name="Scheme" value="{chart>name}"/></viz.data:dimensions>
+                            <viz.data:measures><viz.data:MeasureDefinition name="Projected Rebate" value="{chart>projectedRebate}"/></viz.data:measures>
+                        </viz.data:FlattenedDataset>
+                    </viz:dataset>
+                </viz:VizFrame>
+            </VBox>
+
+        </VBox>
+    </Page>
+</mvc:View>

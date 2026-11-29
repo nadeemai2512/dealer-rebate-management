@@ -1,0 +1,40 @@
+<mvc:View
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:tnt="sap.tnt"
+    xmlns:core="sap.ui.core"
+    displayBlock="true"
+    height="100%"
+    controllerName="dealerrebate.controller.App">
+
+    <tnt:ToolPage id="rootApp" class="drShell">
+        <tnt:header>
+            <tnt:ToolHeader>
+                <Button icon="sap-icon://menu2" type="Transparent" press="onToggleSideNav" class="sapUiSmallMarginEnd"/>
+                <Text text="{i18n>app.title}" class="drBrandText sapUiSmallMarginEnd"/>
+                <Text text="{i18n>app.subtitle}" class="drSubtle" visible="{= ${ui>/sideNavExpanded}}"/>
+                <ToolbarSpacer/>
+                <Button icon="sap-icon://bell" type="Transparent" tooltip="Notifications" press="onNavNotifications"/>
+                <Button icon="sap-icon://refresh" type="Transparent" tooltip="Refresh data" press="onRefreshAll"/>
+                <Button text="Switch Role" type="Transparent" icon="sap-icon://person-placeholder" press="onSwitchRole"/>
+            </tnt:ToolHeader>
+        </tnt:header>
+
+        <tnt:sideContent>
+            <tnt:SideNavigation class="drSideNav" expanded="{ui>/sideNavExpanded}" selectedKey="{ui>/selectedRoute}">
+                <tnt:NavigationList items="{path:'menu>/groups', templateShareable:true}" itemSelect="onNavItemSelect">
+                    <tnt:NavigationListItem text="{menu>title}" icon="sap-icon://dimension" expanded="true" items="{path:'menu>items', templateShareable:true}">
+                        <tnt:items>
+                            <tnt:NavigationListItem text="{menu>text}" icon="{menu>icon}" key="{menu>key}"/>
+                        </tnt:items>
+                    </tnt:NavigationListItem>
+                </tnt:NavigationList>
+            </tnt:SideNavigation>
+        </tnt:sideContent>
+
+        <tnt:mainContents>
+            <App id="appContent" class="drMain"/>
+        </tnt:mainContents>
+    </tnt:ToolPage>
+
+</mvc:View>

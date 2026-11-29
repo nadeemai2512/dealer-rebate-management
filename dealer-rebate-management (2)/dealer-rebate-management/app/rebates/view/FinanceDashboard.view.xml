@@ -1,0 +1,54 @@
+<mvc:View
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    controllerName="dealerrebate.controller.FinanceDashboard">
+
+    <Page showHeader="false" class="drPage">
+        <VBox class="sapUiSmallMargin">
+            <HBox alignItems="Start" justifyContent="SpaceBetween" class="drPageHeader" wrap="Wrap">
+                <VBox><Title text="Finance Dashboard" class="drPageTitle"/><Text text="Rebate liability, approvals and credit-memo settlement" class="drPageSub"/></VBox>
+                <Button icon="sap-icon://refresh" press="onRefresh" type="Transparent"/>
+            </HBox>
+
+            <HBox id="kpiRow1" wrap="Wrap" class="drKpiRow sapUiSmallMarginBottom">
+                <VBox class="drKpiTile drAccent-brand"><customData><core:CustomData key="navRoute" value="claims"/><core:CustomData key="navField" value="status"/><core:CustomData key="navValues" value="REJECTED,SETTLED"/><core:CustomData key="navMode" value="nin"/><core:CustomData key="navLabel" value="Open Claims (Rebate Liability)"/></customData><Text text="{i18n>kpi.totalRebateLiability}" class="drKpiLabel"/><Text text="{path:'kpi>/totalRebateLiability', formatter:'.formatter.currency'}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile drAccent-warn"><customData><core:CustomData key="navRoute" value="claims"/><core:CustomData key="navField" value="status"/><core:CustomData key="navValues" value="UNDER_REVIEW"/><core:CustomData key="navLabel" value="Claims Under Review"/></customData><Text text="{i18n>kpi.pendingApproval}" class="drKpiLabel"/><Text text="{kpi>/pendingApproval}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile drAccent-good"><customData><core:CustomData key="navRoute" value="claims"/><core:CustomData key="navField" value="status"/><core:CustomData key="navValues" value="APPROVED"/><core:CustomData key="navLabel" value="Approved Claims"/></customData><Text text="{i18n>kpi.approvedClaims}" class="drKpiLabel"/><Text text="{kpi>/approvedClaims}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile drAccent-warn"><customData><core:CustomData key="navRoute" value="settlements"/><core:CustomData key="navField" value="status"/><core:CustomData key="navValues" value="SETTLEMENT_PENDING,REQUEST_CREATED,PROCESSING,REPROCESSING"/><core:CustomData key="navLabel" value="Pending Settlements"/></customData><Text text="{i18n>kpi.pendingSettlement}" class="drKpiLabel"/><Text text="{kpi>/pendingSettlement}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile drAccent-good"><customData><core:CustomData key="navRoute" value="settlements"/><core:CustomData key="navField" value="status"/><core:CustomData key="navValues" value="SETTLED"/><core:CustomData key="navLabel" value="Settled Rebates"/></customData><Text text="{i18n>kpi.settledRebate}" class="drKpiLabel"/><Text text="{path:'kpi>/settledRebate', formatter:'.formatter.currency'}" class="drKpiValue"/></VBox>
+                <VBox class="drKpiTile drAccent-bad"><customData><core:CustomData key="navRoute" value="settlements"/><core:CustomData key="navField" value="status"/><core:CustomData key="navValues" value="FAILED"/><core:CustomData key="navLabel" value="Failed Settlements"/></customData><Text text="{i18n>kpi.failedSettlement}" class="drKpiLabel"/><Text text="{kpi>/failedSettlement}" class="drKpiValue"/></VBox>
+            </HBox>
+
+            <VBox class="drSection sapUiSmallMarginBottom">
+                <Text text="Claims Awaiting Finance Action" class="drSectionTitle"/>
+                <Table id="financeClaimsTable" class="drTable" items="{path:'/Claims', parameters:{count:true, expand:'dealer,scheme', select:'ID,claimNo,status,claimAmount,approvedAmount,dealer_ID,dealer/name,scheme_ID,scheme/name'}}" mode="None" growing="true" growingThreshold="12">
+                    <columns>
+                        <Column><Text text="Claim"/></Column><Column><Text text="Dealer"/></Column><Column><Text text="Scheme"/></Column>
+                        <Column hAlign="End"><Text text="Amount"/></Column><Column><Text text="Status"/></Column><Column hAlign="End"><Text text=""/></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem type="Navigation" press="onClaimPress">
+                            <cells><Text text="{claimNo}"/><Text text="{dealer/name}"/><Text text="{scheme/name}"/><Text text="{path:'claimAmount', formatter:'.formatter.currency'}" class="drMono"/><ObjectStatus text="{path:'status', formatter:'.formatter.titleCase'}" state="{path:'status', formatter:'.formatter.claimStatusState'}"/><Button icon="sap-icon://navigation-right-arrow" type="Transparent"/></cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+
+            <VBox class="drSection">
+                <Text text="Settlement Status" class="drSectionTitle"/>
+                <Table id="settlementsTable" class="drTable" items="{path:'/Settlements', parameters:{count:true, expand:'claim,dealer', select:'ID,settlementAmount,currency,status,creditMemoRequestNo,creditMemoNo,settlementDate,claim_ID,claim/claimNo,dealer/name'}}" mode="None" growing="true" growingThreshold="12">
+                    <columns>
+                        <Column><Text text="Claim"/></Column><Column><Text text="Dealer"/></Column><Column hAlign="End"><Text text="Amount"/></Column>
+                        <Column><Text text="Credit Memo No"/></Column><Column><Text text="Settled On"/></Column><Column><Text text="Status"/></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem type="Navigation" press="onSettlementPress">
+                            <cells><Text text="{claim/claimNo}"/><Text text="{dealer/name}"/><Text text="{path:'settlementAmount', formatter:'.formatter.currency'}" class="drMono"/><Text text="{creditMemoNo}"/><Text text="{path:'settlementDate', formatter:'.formatter.date'}"/><ObjectStatus text="{path:'status', formatter:'.formatter.titleCase'}" state="{path:'status', formatter:'.formatter.settlementStatusState'}"/></cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+        </VBox>
+    </Page>
+</mvc:View>

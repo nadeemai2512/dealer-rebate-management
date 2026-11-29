@@ -1,0 +1,63 @@
+<mvc:View
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:l="sap.ui.layout"
+    xmlns:core="sap.ui.core"
+    controllerName="dealerrebate.controller.RebateStatement">
+
+    <Page id="page" showHeader="false" class="drPage">
+        <VBox class="sapUiSmallMargin">
+            <HBox alignItems="Start" justifyContent="SpaceBetween" class="drPageHeader" wrap="Wrap">
+                <VBox>
+                    <Link text="← Rebate Calculations" press="onNavBack" class="drPageTitle"/>
+                    <Title text="Rebate Statement" class="drPageTitle"/>
+                    <Text text="Version {version} · Calculated {path:'calculatedOn', formatter:'.formatter.dateTime'}" class="drPageSub"/>
+                </VBox>
+                <Button text="Download Statement" icon="sap-icon://download" press="onDownload"/>
+            </HBox>
+
+            <VBox class="drSection sapUiSmallMarginBottom">
+                <Text text="Dealer &amp; Scheme" class="drSectionTitle"/>
+                <l:Grid defaultSpan="XL3 L3 M6 S12">
+                    <VBox><Text text="Dealer" class="drSubtle"/><Text text="{dealer/name}"/></VBox>
+                    <VBox><Text text="Scheme" class="drSubtle"/><Text text="{scheme/name}"/></VBox>
+                    <VBox><Text text="Target" class="drSubtle"/><Text text="{path:'enrollment/target', formatter:'.formatter.currency'}"/></VBox>
+                    <VBox><Text text="Baseline Sales" class="drSubtle"/><Text text="{path:'enrollment/baselineSales', formatter:'.formatter.currency'}"/></VBox>
+                </l:Grid>
+            </VBox>
+
+            <VBox class="drSection sapUiSmallMarginBottom">
+                <Text text="Eligible Lifting Breakdown" class="drSectionTitle"/>
+                <l:Grid defaultSpan="XL3 L3 M6 S12">
+                    <VBox><Text text="Gross Eligible Billing" class="drSubtle"/><Text text="{path:'grossEligibleBilling', formatter:'.formatter.currency'}"/></VBox>
+                    <VBox><Text text="Sales Returns" class="drSubtle"/><Text text="{path:'salesReturns', formatter:'.formatter.currency'}"/></VBox>
+                    <VBox><Text text="Tax Exclusion" class="drSubtle"/><Text text="{path:'taxExclusion', formatter:'.formatter.currency'}"/></VBox>
+                    <VBox><Text text="Freight Exclusion" class="drSubtle"/><Text text="{path:'freightExclusion', formatter:'.formatter.currency'}"/></VBox>
+                </l:Grid>
+                <HBox justifyContent="SpaceBetween" class="sapUiSmallMarginTop drSection">
+                    <Title text="Net Eligible Lifting" level="H4"/>
+                    <Text text="{path:'netEligibleLifting', formatter:'.formatter.currency'}" class="drMono drFormLabel" wrapping="false"/>
+                </HBox>
+            </VBox>
+
+            <VBox class="drSection sapUiSmallMarginBottom">
+                <Text text="Rebate Components" class="drSectionTitle"/>
+                <l:Grid defaultSpan="XL2 L3 M4 S6">
+                    <VBox><Text text="Achieved Slab" class="drSubtle"/><Text text="Slab {achievedSlabNo} ({path:'achievedRebatePct', formatter:'.formatter.percent'})"/></VBox>
+                    <VBox><Text text="Base Rebate" class="drSubtle"/><Text text="{path:'baseRebate', formatter:'.formatter.currency'}"/></VBox>
+                    <VBox><Text text="Fixed Bonus" class="drSubtle"/><Text text="{path:'fixedBonus', formatter:'.formatter.currency'}"/></VBox>
+                    <VBox><Text text="Growth Incentive" class="drSubtle"/><Text text="{path:'growthIncentive', formatter:'.formatter.currency'}"/></VBox>
+                    <VBox><Text text="Early-Bird Bonus" class="drSubtle"/><Text text="{path:'earlyBirdBonus', formatter:'.formatter.currency'}"/></VBox>
+                    <VBox><Text text="Penalty Deduction" class="drSubtle"/><Text text="{path:'penaltyDeduction', formatter:'.formatter.currency'}"/></VBox>
+                </l:Grid>
+            </VBox>
+
+            <VBox class="drSection">
+                <HBox alignItems="Center" justifyContent="SpaceBetween">
+                    <VBox><Title text="Final Net Payable Rebate" level="H2"/><Text text="Projected payout is not final until scheme closure and verification." class="drSubtle"/></VBox>
+                    <Text text="{path:'finalRebate', formatter:'.formatter.currency'} {currency}" class="drMono" wrapping="false"/>
+                </HBox>
+            </VBox>
+        </VBox>
+    </Page>
+</mvc:View>

@@ -1,0 +1,67 @@
+<mvc:View
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    controllerName="dealerrebate.controller.SalesList">
+
+    <Page showHeader="false" class="drPage">
+        <VBox class="sapUiSmallMargin">
+            <HBox alignItems="Start" justifyContent="SpaceBetween" class="drPageHeader" wrap="Wrap">
+                <VBox><Title text="Sales Transactions" class="drPageTitle"/><Text text="Invoices and returns that feed eligible lifting" class="drPageSub"/></VBox>
+                <Button text="Add Transaction" type="Emphasized" icon="sap-icon://add" press="onCreate"/>
+            </HBox>
+
+            <VBox class="drSection">
+                <Toolbar>
+                    <SearchField liveChange="onSearch" width="260px" placeholder="Search invoice / dealer…" value="{ui>/salesSearch}"/>
+                    <Label text="Type:" class="drFormLabel"/>
+                    <Select selectedKey="{ui>/salesTypeFilter}" change="onFilterChange" autoAdjustWidth="true">
+                        <items><core:Item key="" text="All"/><core:Item key="SALES" text="Sales"/><core:Item key="RETURN" text="Return"/></items>
+                    </Select>
+                    <Label text="Eligible:" class="drFormLabel"/>
+                    <Select selectedKey="{ui>/salesEligibleFilter}" change="onFilterChange" autoAdjustWidth="true">
+                        <items><core:Item key="" text="All"/><core:Item key="true" text="Eligible"/><core:Item key="false" text="Excluded"/></items>
+                    </Select>
+                    <ToolbarSpacer/>
+                    <Text text="{$/SalesTransactions/@$count} records" class="drMuted"/>
+                    <Button icon="sap-icon://refresh" press="onRefresh" type="Transparent"/>
+                </Toolbar>
+                <Table id="salesTable" class="drTable"
+                    items="{path:'/SalesTransactions', parameters:{orderby:'billingDate desc', count:true, expand:'dealer,scheme', select:'ID,invoiceNo,transactionType,billingDate,grossAmount,taxAmount,freightAmount,returnAmount,netEligibleAmount,isEligible,cancelled,dealer_ID,dealer/name,scheme_ID,scheme/name,productCategory'}}"
+                    growing="true" growingThreshold="15" mode="None">
+                    <columns>
+                        <Column><Text text="Invoice"/></Column>
+                        <Column><Text text="Type"/></Column>
+                        <Column><Text text="Dealer"/></Column>
+                        <Column><Text text="Scheme"/></Column>
+                        <Column><Text text="Date"/></Column>
+                        <Column hAlign="End"><Text text="Gross"/></Column>
+                        <Column hAlign="End"><Text text="Tax"/></Column>
+                        <Column hAlign="End"><Text text="Returns"/></Column>
+                        <Column hAlign="End"><Text text="Net Eligible"/></Column>
+                        <Column hAlign="End"><Text text=""/></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem>
+                            <cells>
+                                <VBox><Text text="{invoiceNo}"/><Text text="{productCategory}" class="drMuted"/></VBox>
+                                <ObjectStatus text="{transactionType}" state="{= ${transactionType} === 'RETURN' ? 'Error' : 'Success'}"/>
+                                <Text text="{dealer/name}"/>
+                                <Text text="{scheme/name}"/>
+                                <Text text="{path:'billingDate', formatter:'.formatter.date'}"/>
+                                <Text text="{path:'grossAmount', formatter:'.formatter.currency'}" class="drMono"/>
+                                <Text text="{path:'taxAmount', formatter:'.formatter.currency'}"/>
+                                <Text text="{path:'returnAmount', formatter:'.formatter.currency'}"/>
+                                <Text text="{path:'netEligibleAmount', formatter:'.formatter.currency'}" class="drMono"/>
+                                <HBox>
+                                    <Button icon="sap-icon://edit" type="Transparent" press="onEdit"/>
+                                    <Button icon="sap-icon://delete" type="Reject" press="onDelete"/>
+                                </HBox>
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+        </VBox>
+    </Page>
+</mvc:View>

@@ -1,0 +1,74 @@
+<mvc:View
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    controllerName="dealerrebate.controller.SchemesList">
+
+    <Page showHeader="false" class="drPage">
+        <VBox class="sapUiSmallMargin">
+
+            <HBox alignItems="Start" justifyContent="SpaceBetween" class="drPageHeader" wrap="Wrap">
+                <VBox><Title text="Scheme Management" class="drPageTitle"/><Text text="Configure, approve, publish and close rebate schemes" class="drPageSub"/></VBox>
+                <Button text="New Scheme" type="Emphasized" icon="sap-icon://add" press="onCreate"/>
+            </HBox>
+
+            <VBox class="drSection">
+                <Toolbar>
+                    <SearchField liveChange="onSearch" width="280px" placeholder="Search schemes…" value="{ui>/search}"/>
+                    <Label text="Status:" class="drFormLabel"/>
+                    <Select selectedKey="{ui>/statusFilter}" change="onFilterChange" autoAdjustWidth="true">
+                        <items><core:Item key="" text="All"/><core:Item key="DRAFT" text="Draft"/><core:Item key="UNDER_APPROVAL" text="Under Approval"/><core:Item key="APPROVED" text="Approved"/><core:Item key="ACTIVE" text="Active"/><core:Item key="CLOSED" text="Closed"/><core:Item key="CALCULATED" text="Calculated"/><core:Item key="SETTLED" text="Settled"/><core:Item key="REJECTED" text="Rejected"/></items>
+                    </Select>
+                    <Label text="Region:" class="drFormLabel"/>
+                    <Select selectedKey="{ui>/regionFilter}" change="onFilterChange" autoAdjustWidth="true">
+                        <items><core:Item key="" text="All"/><core:Item key="NORTH" text="North"/><core:Item key="SOUTH" text="South"/><core:Item key="EAST" text="East"/><core:Item key="WEST" text="West"/><core:Item key="CENTRAL" text="Central"/></items>
+                    </Select>
+                    <Label text="Type:" class="drFormLabel"/>
+                    <Select selectedKey="{ui>/typeFilter}" change="onFilterChange" autoAdjustWidth="true">
+                        <items><core:Item key="" text="All"/><core:Item key="VOLUME" text="Volume"/><core:Item key="GROWTH" text="Growth"/><core:Item key="EARLY_BIRD" text="Early Bird"/><core:Item key="PRODUCT" text="Product"/><core:Item key="VALUE" text="Value"/></items>
+                    </Select>
+                    <ToolbarSpacer/>
+                    <Text text="{$/Schemes/@$count} schemes" class="drMuted"/>
+                    <Button icon="sap-icon://refresh" press="onRefresh" type="Transparent"/>
+                </Toolbar>
+
+                <Table id="schemesTable" class="drTable"
+                    items="{path:'/Schemes', parameters:{orderby:'createdAt desc', count:true, select:'ID,schemeNo,name,type,objective,region,applicableDealerTier,startDate,endDate,status,approvalStatus,totalEnrolledDealers,totalProjectedRebate,growthTargetPct'}}"
+                    growing="true" growingThreshold="12" mode="None">
+                    <columns>
+                        <Column><Text text="Scheme"/></Column>
+                        <Column><Text text="Type"/></Column>
+                        <Column><Text text="Region / Tier"/></Column>
+                        <Column><Text text="Validity"/></Column>
+                        <Column><Text text="Status"/></Column>
+                        <Column hAlign="End"><Text text="Enrolled"/></Column>
+                        <Column hAlign="End"><Text text="Projected"/></Column>
+                        <Column hAlign="End"><Text text="Actions"/></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem type="Navigation" press="onRowPress">
+                            <cells>
+                                <VBox><Text text="{name}" maxLines="1"/><Text text="{schemeNo}" class="drMuted"/></VBox>
+                                <Text text="{type}"/>
+                                <VBox><Text text="{region}"/><Text text="{applicableDealerTier}" class="drMuted"/></VBox>
+                                <Text text="{path:'startDate', formatter:'.formatter.date'} → {path:'endDate', formatter:'.formatter.date'}"/>
+                                <ObjectStatus text="{path:'status', formatter:'.formatter.titleCase'}" state="{path:'status', formatter:'.formatter.schemeStatusState'}"/>
+                                <Text text="{path:'totalEnrolledDealers', formatter:'.formatter.number'}"/>
+                                <Text text="{path:'totalProjectedRebate', formatter:'.formatter.currency'}" class="drMono"/>
+                                <HBox>
+                                    <Button icon="sap-icon://outbox" tooltip="Submit" type="Transparent" visible="{path:'status', formatter:'.formatter.canSubmit'}" press="onSubmit"/>
+                                    <Button icon="sap-icon://accept" tooltip="Approve" type="Accept" visible="{path:'status', formatter:'.formatter.canApprove'}" press="onApprove"/>
+                                    <Button icon="sap-icon://decline" tooltip="Reject" type="Reject" visible="{path:'status', formatter:'.formatter.canApprove'}" press="onReject"/>
+                                    <Button icon="sap-icon://activate" tooltip="Publish" type="Emphasized" visible="{path:'status', formatter:'.formatter.canPublish'}" press="onPublish"/>
+                                    <Button icon="sap-icon://locked" tooltip="Close" type="Transparent" visible="{path:'status', formatter:'.formatter.canClose'}" press="onClose"/>
+                                    <Button icon="sap-icon://calculate" tooltip="Calculate Rebates" type="Emphasized" visible="{path:'status', formatter:'.formatter.canCalculate'}" press="onCalculate"/>
+                                    <Button icon="sap-icon://delete" tooltip="Delete" type="Transparent" visible="{path:'status', formatter:'.formatter.canDelete'}" press="onDelete"/>
+                                </HBox>
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+        </VBox>
+    </Page>
+</mvc:View>
